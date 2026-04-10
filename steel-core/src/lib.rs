@@ -26,6 +26,7 @@ pub mod nameable;
 pub mod permission;
 pub mod physics;
 pub mod player;
+pub mod plugin_api;
 pub mod poi;
 pub(crate) mod portal;
 pub mod scoreboard;
