@@ -12,6 +12,8 @@ use steel_plugin_core::EventKind;
 
 use crate::plugin_api::event::PluginEvent;
 
+pub use text_components;
+
 static HOST: OnceLock<Arc<dyn PluginHost>> = OnceLock::new();
 
 /// Install the plugin runtime. Call once at startup.
