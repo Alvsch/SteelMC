@@ -37,11 +37,11 @@ pub trait Cancellable {
 }
 
 pub(crate) fn fire<E: PluginEvent>(event: E) -> E {
-    let Some(host) = HOST.get().filter(|h| h.subscribed(E::KIND)) else {
+    let Some(host) = HOST.get().filter(|h| h.subscribed(event.kind())) else {
         return event;
     };
     *host
-        .dispatch_event(E::KIND, Box::new(event))
+        .dispatch_event(event.kind(), Box::new(event))
         .downcast::<E>()
         .expect("host returned a different event type than it was given")
 }

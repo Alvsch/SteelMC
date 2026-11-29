@@ -24,7 +24,9 @@ impl PlayerJoinEvent {
 }
 
 impl PluginEvent for PlayerJoinEvent {
-    const KIND: EventKind = EventKind::PlayerJoin;
+    fn kind(&self) -> EventKind {
+        EventKind::PlayerJoin
+    }
 }
 
 #[derive(Clone)]
@@ -42,5 +44,7 @@ impl PlayerLeaveEvent {
 }
 
 impl PluginEvent for PlayerLeaveEvent {
-    const KIND: EventKind = EventKind::PlayerLeave;
+    fn kind(&self) -> EventKind {
+        EventKind::PlayerLeave
+    }
 }

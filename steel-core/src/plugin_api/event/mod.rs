@@ -7,5 +7,5 @@ pub enum EventKind {
 }
 
 pub trait PluginEvent: Send + Sync + 'static {
-    const KIND: EventKind;
+    fn kind(&self) -> EventKind;
 }
