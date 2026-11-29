@@ -8,7 +8,9 @@ use std::{
     sync::{Arc, OnceLock},
 };
 
-use crate::plugin_api::event::{EventKind, PluginEvent};
+use steel_plugin_core::EventKind;
+
+use crate::plugin_api::event::PluginEvent;
 
 static HOST: OnceLock<Arc<dyn PluginHost>> = OnceLock::new();
 

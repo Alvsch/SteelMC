@@ -1,11 +1,9 @@
 use std::sync::Arc;
 
+use steel_plugin_core::EventKind;
 use text_components::TextComponent;
 
-use crate::{
-    player::Player,
-    plugin_api::event::{EventKind, PluginEvent},
-};
+use crate::{player::Player, plugin_api::event::PluginEvent};
 
 #[derive(Clone)]
 pub struct PlayerJoinEvent {

@@ -25,6 +25,8 @@ steel-utils.workspace = true
 steel-worldgen.workspace = true
 steel-math.workspace = true
 
+steel-plugin-core.workspace = true
+
 # Async runtime
 tokio = { workspace = true, features = ["net", "rt-multi-thread", "io-std", "fs", "signal"] }
 tokio-util.workspace = true

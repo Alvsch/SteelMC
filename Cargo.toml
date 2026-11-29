@@ -45,6 +45,8 @@ steel-utils = { path = "steel-utils" }
 steel-worldgen = { path = "steel-worldgen" }
 steel-math = { path = "steel-math" }
 
+steel-plugin-core = { git = "https://github.com/Alvsch/steel-plugin" }
+
 # Async runtime
 tokio = { version = "1.54.1", features = ["macros", "sync", "io-util", "rt", "time"] }
 tokio-util = { version = "0.7.20", features = ["rt"] }

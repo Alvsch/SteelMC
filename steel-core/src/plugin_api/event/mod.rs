@@ -1,10 +1,6 @@
-pub mod player;
+use steel_plugin_core::EventKind;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum EventKind {
-    PlayerJoin,
-    PlayerLeave,
-}
+pub mod player;
 
 pub trait PluginEvent: Send + Sync + 'static {
     fn kind(&self) -> EventKind;
