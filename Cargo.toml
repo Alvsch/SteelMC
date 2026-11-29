@@ -70,7 +70,6 @@ syn = "3.0.9"
 # Concurrency
 crossbeam = "0.8.5"
 parking_lot = { version = "0.13.0", features = ["nightly", "arc_lock"] }
-flume = "0.12.0"
 rayon = "1.12.0"
 scc = "3.8.8"
 arc-swap = "1.9.3"

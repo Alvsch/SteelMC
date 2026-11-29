@@ -1,0 +1,46 @@
+use std::sync::Arc;
+
+use text_components::TextComponent;
+
+use crate::{
+    player::Player,
+    plugin_api::event::{EventKind, PluginEvent},
+};
+
+#[derive(Clone)]
+pub struct PlayerJoinEvent {
+    pub player: Arc<Player>,
+    pub disconnect: Option<TextComponent>,
+}
+
+impl PlayerJoinEvent {
+    #[must_use]
+    pub fn new(player: &Arc<Player>) -> Self {
+        Self {
+            player: Arc::clone(player),
+            disconnect: None,
+        }
+    }
+}
+
+impl PluginEvent for PlayerJoinEvent {
+    const KIND: EventKind = EventKind::PlayerJoin;
+}
+
+#[derive(Clone)]
+pub struct PlayerLeaveEvent {
+    pub player: Arc<Player>,
+}
+
+impl PlayerLeaveEvent {
+    #[must_use]
+    pub fn new(player: &Arc<Player>) -> Self {
+        Self {
+            player: Arc::clone(player),
+        }
+    }
+}
+
+impl PluginEvent for PlayerLeaveEvent {
+    const KIND: EventKind = EventKind::PlayerLeave;
+}

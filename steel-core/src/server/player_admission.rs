@@ -274,6 +274,16 @@ impl Server {
             return;
         }
 
+        // PLUGIN API: PlayerJoinEvent
+        if let Some(reason) = crate::plugin_api::fire(
+            crate::plugin_api::event::player::PlayerJoinEvent::new(&player),
+        )
+        .disconnect
+        {
+            player.disconnect(reason);
+            return;
+        }
+
         self.apply_cached_or_default_permission_state(&player);
         Self::apply_domain_player_state(&player, &state);
         self.send_login_packet(&player, &state.world);
@@ -305,11 +315,6 @@ impl Server {
         }
         let previous_name = self.record_known_player(&player.gameprofile);
         self.broadcast_player_join_message(&player, previous_name.as_deref());
-
-        // PLUGIN API: PlayerJoinEvent
-        crate::plugin_api::send(crate::plugin_api::PluginApi::PlayerJoinEvent(Arc::clone(
-            &player,
-        )));
 
         if player.mark_joined_world() {
             player.send_inventory_to_remote();
@@ -549,7 +554,9 @@ impl Server {
         self.broadcast_player_leave_message(&player);
 
         // PLUGIN API: PlayerLeaveEvent
-        // crate::plugin_api::send(crate::PluginApi::PlayerLeaveEvent(Arc::clone(&player)));
+        // crate::plugin_api::fire(crate::plugin_api::event::player::PlayerLeaveEvent::new(
+        //     &player,
+        // ));
 
         let _ = self.remove_online_player_sync(&player);
         self.broadcast_to_online(CRemovePlayerInfo { uuids: vec![uuid] });
@@ -601,13 +608,13 @@ impl Server {
         let world = player.get_world();
         let (player, domain, player_data) = world.detach_player_for_disconnect(player);
 
+        // PLUGIN API: PlayerLeaveEvent
+        crate::plugin_api::fire(crate::plugin_api::event::player::PlayerLeaveEvent::new(
+            &player,
+        ));
+
         // Vanilla broadcasts before removing the player from its global player list.
         self.broadcast_player_leave_message(&player);
-
-        // PLUGIN API: PlayerLeaveEvent
-        crate::plugin_api::send(crate::plugin_api::PluginApi::PlayerLeaveEvent(Arc::clone(
-            &player,
-        )));
 
         let player = self.remove_online_player_sync(&player);
 
