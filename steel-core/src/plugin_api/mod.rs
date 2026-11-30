@@ -31,7 +31,7 @@ pub trait PluginHost: Send + Sync + 'static {
 
     /// Delivers `event` to the plugins subscribed to `kind` and returns it,
     /// possibly modified.
-    fn dispatch_event(&self, kind: EventKind, event: Box<dyn Any + Send>) -> Box<dyn Any + Send>;
+    fn dispatch_event(&self, kind: EventKind, event: &mut (dyn Any + Send));
 }
 
 /// An event whose default action a handler can prevent.
@@ -40,18 +40,16 @@ pub trait Cancellable {
     fn is_cancelled(&self) -> bool;
 }
 
-pub(crate) fn fire<E: PluginEvent>(event: E) -> E {
+pub(crate) fn fire<E: PluginEvent>(event: &mut E) {
     let Some(host) = HOST.get().filter(|h| h.subscribed(event.kind())) else {
-        return event;
+        return;
     };
-    *host
-        .dispatch_event(event.kind(), Box::new(event))
-        .downcast::<E>()
-        .expect("host returned a different event type than it was given")
+    host.dispatch_event(event.kind(), event);
 }
 
+/// returns whether the event was cancelled or not
 #[expect(unused, reason = "will be used when more events exist")]
-pub(crate) fn fire_cancellable<E: PluginEvent + Cancellable>(event: E) -> Option<E> {
-    let event = fire(event);
-    (!event.is_cancelled()).then_some(event)
+pub(crate) fn fire_cancellable<E: PluginEvent + Cancellable>(event: &mut E) -> bool {
+    fire(event);
+    event.is_cancelled()
 }
