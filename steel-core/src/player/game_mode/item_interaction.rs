@@ -214,6 +214,26 @@ impl Player {
 
         self.ack_block_changes_up_to(packet.sequence);
 
+        let item = {
+            let inventory = self.inventory.lock();
+            let item = inventory.get_item_in_hand(packet.hand);
+            item.copy_with_count(item.count())
+        };
+
+        // PLUGIN API: PlayerInteractEvent
+        let Some(event) = crate::plugin_api::event::player::PlayerInteractEvent::dispatch(
+            Arc::clone(self),
+            packet.hand,
+            item,
+            None,
+        ) else {
+            return;
+        };
+
+        self.inventory
+            .lock()
+            .set_item_in_hand(packet.hand, event.item);
+
         let item_stack_is_empty = {
             let inventory = self.inventory.lock();
             inventory.get_item_in_hand(packet.hand).is_empty()

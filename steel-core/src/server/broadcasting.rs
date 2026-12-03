@@ -141,12 +141,19 @@ impl Server {
         self.broadcast_system_chat(&message, Some(player.gameprofile.id()));
     }
 
-    pub(super) fn broadcast_player_leave_message(&self, player: &Player) {
+    pub(super) fn broadcast_player_leave_message(&self, player: &Arc<Player>) {
         let message: TextComponent = translations::MULTIPLAYER_PLAYER_LEFT
             .message([player.display_name()])
             .into();
-        let message = message.color(Color::Yellow);
-        self.broadcast_system_chat(&message, None);
+
+        // PLUGIN API: PlayerLeaveEvent
+        let mut event = crate::plugin_api::event::player::PlayerLeaveEvent::new(player);
+        event.leave_message = Some(message.color(Color::Yellow));
+        crate::plugin_api::fire(&mut event);
+
+        if let Some(message) = event.leave_message {
+            self.broadcast_system_chat(&message, None);
+        }
     }
 
     /// Broadcasts the current tick rate and frozen state to all clients.

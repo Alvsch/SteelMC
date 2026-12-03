@@ -927,6 +927,35 @@ impl Player {
             return;
         };
 
+        let item = {
+            let inventory = self.inventory.lock();
+            let item = inventory.get_item_in_hand(packet.hand);
+            item.copy_with_count(item.count())
+        };
+
+        let target = if let Some(player) = world.players.get_by_entity_id(self.id()) {
+            // PLUGIN API: PlayerInteractEntityEvent
+            let Some(event) = crate::plugin_api::event::player::PlayerInteractEntityEvent::dispatch(
+                player,
+                Arc::clone(&target),
+                packet.hand,
+                item,
+            ) else {
+                return;
+            };
+
+            self.inventory
+                .lock()
+                .set_item_in_hand(packet.hand, event.item);
+
+            let Some(target) = world.get_accessible_entity_or_part_by_id(event.entity.id()) else {
+                return;
+            };
+            target
+        } else {
+            target
+        };
+
         let target_pos = target.block_position();
         if !world.world_border_snapshot().is_within_bounds_with_margin(
             f64::from(target_pos.x()),

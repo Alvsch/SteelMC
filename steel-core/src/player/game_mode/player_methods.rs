@@ -20,7 +20,24 @@ impl Player {
     ///
     /// Returns `true` if the game mode was changed, `false` if the player was already in the requested game mode.
     pub fn set_game_mode(&self, gamemode: GameType) -> bool {
-        let was_spectator = self.game_mode() == GameType::Spectator;
+        let from = self.game_mode();
+        if from == gamemode {
+            return false;
+        }
+
+        let gamemode = if let Some(player) = self.get_world().players.get_by_entity_id(self.id()) {
+            // PLUGIN API: PlayerGamemodeChangeEvent
+            let Some(event) = crate::plugin_api::event::player::PlayerGamemodeChangeEvent::dispatch(
+                player, from, gamemode,
+            ) else {
+                return false;
+            };
+            event.to
+        } else {
+            gamemode
+        };
+
+        let was_spectator = from == GameType::Spectator;
         if !self.change_game_mode_state(gamemode) {
             return false;
         }

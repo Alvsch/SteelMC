@@ -152,7 +152,7 @@ impl Player {
             drop(tp);
 
             let (yaw, pitch) = self.rotation();
-            if let Err(error) = self.teleport(pos, yaw, pitch) {
+            if let Err(error) = self.teleport_without_plugin(pos, yaw, pitch) {
                 log::warn!(
                     "Failed to resend pending teleport for player {}: {error}",
                     self.id()
@@ -279,10 +279,10 @@ impl Player {
         horizontal_collision: bool,
     ) {
         let current_rotation = self.rotation();
-        let target_yaw = wrap_degrees(requested_yaw);
-        let target_pitch = wrap_degrees(requested_pitch);
+        let mut target_yaw = wrap_degrees(requested_yaw);
+        let mut target_pitch = wrap_degrees(requested_pitch);
         let start_pos = self.position();
-        let target_pos = DVec3::new(
+        let mut target_pos = DVec3::new(
             clamp_horizontal(requested.x),
             clamp_vertical(requested.y),
             clamp_horizontal(requested.z),
@@ -318,7 +318,9 @@ impl Player {
             let moved_dist_sq = dx * dx + dy * dy + dz * dz;
 
             if moved_dist_sq > 1.0 {
-                if let Err(error) = self.teleport(start_pos, target_yaw, target_pitch) {
+                if let Err(error) =
+                    self.teleport_without_plugin(start_pos, target_yaw, target_pitch)
+                {
                     log::warn!(
                         "Failed to correct sleeping player {} movement: {error}",
                         self.id()
@@ -327,6 +329,54 @@ impl Player {
                 return;
             }
             return;
+        }
+
+        if target_pos != start_pos
+            || target_yaw != current_rotation.0
+            || target_pitch != current_rotation.1
+        {
+            // PLUGIN API: PlayerMoveEvent
+            let Some(event) = crate::plugin_api::event::player::PlayerMoveEvent::dispatch(
+                Arc::clone(self),
+                start_pos,
+                target_pos,
+                current_rotation,
+                (target_yaw, target_pitch),
+            ) else {
+                if let Err(error) =
+                    self.teleport_without_plugin(start_pos, current_rotation.0, current_rotation.1)
+                {
+                    log::warn!(
+                        "Failed to restore cancelled movement for player {}: {error}",
+                        self.id()
+                    );
+                }
+                return;
+            };
+
+            if !event.to.is_finite()
+                || !event.to_rotation.0.is_finite()
+                || !event.to_rotation.1.is_finite()
+            {
+                log::warn!("Plugin supplied invalid movement for player {}", self.id());
+                if let Err(error) =
+                    self.teleport_without_plugin(start_pos, current_rotation.0, current_rotation.1)
+                {
+                    log::warn!(
+                        "Failed to restore invalid plugin movement for player {}: {error}",
+                        self.id()
+                    );
+                }
+                return;
+            }
+
+            target_pos = DVec3::new(
+                clamp_horizontal(event.to.x),
+                clamp_vertical(event.to.y),
+                clamp_horizontal(event.to.z),
+            );
+            target_yaw = wrap_degrees(event.to_rotation.0);
+            target_pitch = wrap_degrees(event.to_rotation.1);
         }
 
         let dx = target_pos.x - first_good.x;
@@ -352,9 +402,11 @@ impl Player {
                 } * f64::from(delta_packets);
 
                 if moved_dist_sq - self.velocity().length_squared() > threshold {
-                    if let Err(error) =
-                        self.teleport(start_pos, current_rotation.0, current_rotation.1)
-                    {
+                    if let Err(error) = self.teleport_without_plugin(
+                        start_pos,
+                        current_rotation.0,
+                        current_rotation.1,
+                    ) {
                         log::warn!(
                             "Failed to correct too-fast player {} movement: {error}",
                             self.id()
@@ -378,7 +430,7 @@ impl Player {
             .move_entity(MoverType::Player, move_delta)
             .is_none()
         {
-            if let Err(error) = self.teleport(start_pos, target_yaw, target_pitch) {
+            if let Err(error) = self.teleport_without_plugin(start_pos, target_yaw, target_pitch) {
                 panic!(
                     "failed to correct rejected player {} movement: {error}",
                     self.id()
@@ -413,7 +465,7 @@ impl Player {
         })
         .rejects()
         {
-            if let Err(error) = self.teleport(start_pos, target_yaw, target_pitch) {
+            if let Err(error) = self.teleport_without_plugin(start_pos, target_yaw, target_pitch) {
                 log::warn!(
                     "Failed to correct collided player {} movement: {error}",
                     self.id()
@@ -448,7 +500,9 @@ impl Player {
                     "Rejected accepted player movement for entity {}: {error}",
                     self.id()
                 );
-                if let Err(teleport_error) = self.teleport(start_pos, target_yaw, target_pitch) {
+                if let Err(teleport_error) =
+                    self.teleport_without_plugin(start_pos, target_yaw, target_pitch)
+                {
                     log::warn!(
                         "Failed to correct rejected player movement for entity {}: {teleport_error}",
                         self.id()
@@ -811,6 +865,36 @@ impl Player {
     /// Sends a `CPlayerPosition` packet and waits for client acknowledgment.
     /// Until acknowledged, movement packets from the client will be rejected.
     pub fn teleport(&self, pos: DVec3, yaw: f32, pitch: f32) -> Result<(), EntityMoveError> {
+        let world = self.get_world();
+        if let Some(player) = world.players.get_by_entity_id(self.id()) {
+            // PLUGIN API: PlayerTeleportEvent
+            let Some(event) = crate::plugin_api::event::player::PlayerTeleportEvent::dispatch(
+                player,
+                self.position(),
+                pos,
+                self.rotation(),
+                (yaw, pitch),
+            ) else {
+                return Ok(());
+            };
+
+            return self.teleport_with_velocity(
+                event.to,
+                DVec3::ZERO,
+                event.to_rotation.0,
+                event.to_rotation.1,
+            );
+        }
+
+        self.teleport_with_velocity(pos, DVec3::ZERO, yaw, pitch)
+    }
+
+    pub(crate) fn teleport_without_plugin(
+        &self,
+        pos: DVec3,
+        yaw: f32,
+        pitch: f32,
+    ) -> Result<(), EntityMoveError> {
         self.teleport_with_velocity(pos, DVec3::ZERO, yaw, pitch)
     }
 

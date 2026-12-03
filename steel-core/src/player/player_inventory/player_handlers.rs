@@ -349,6 +349,40 @@ impl Player {
             }
         }
 
+        let click = match click {
+            Some(click) => {
+                if let Some(player) = self.get_world().players.get_by_entity_id(self.id()) {
+                    // PLUGIN API: InventoryClickEvent
+                    let Some(event) =
+                        crate::plugin_api::event::inventory::InventoryClickEvent::dispatch(
+                            player,
+                            menu.behavior().container_id(),
+                            click,
+                        )
+                    else {
+                        menu.behavior_mut()
+                            .send_all_data_to_remote(&self.connection);
+                        return;
+                    };
+
+                    if !event.click.is_valid_for(slot_count) {
+                        log::warn!(
+                            "Plugin changed an inventory click to an invalid slot for player {}",
+                            self.gameprofile.name()
+                        );
+                        menu.behavior_mut()
+                            .send_all_data_to_remote(&self.connection);
+                        return;
+                    }
+
+                    Some(event.click)
+                } else {
+                    Some(click)
+                }
+            }
+            None => None,
+        };
+
         let full_resync_needed = packet.state_id as u32 != menu.behavior().state_id();
 
         menu.behavior_mut().suppress_remote_updates();
@@ -610,6 +644,18 @@ impl Player {
     }
 
     fn open_prepared_menu(&self, title: TextComponent, mut menu: Menu) {
+        if let Some(player) = self.get_world().players.get_by_entity_id(self.id()) {
+            // PLUGIN API: InventoryOpenEvent
+            if crate::plugin_api::event::inventory::InventoryOpenEvent::dispatch(
+                player,
+                menu.container_id(),
+            )
+            .is_none()
+            {
+                return;
+            }
+        }
+
         loop {
             {
                 let mut open_menu = self.open_menu.lock();
@@ -833,6 +879,15 @@ impl Player {
                 container_id: i32::from(menu.container_id()),
             });
         }
+
+        if let Some(player) = self.get_world().players.get_by_entity_id(self.id()) {
+            // PLUGIN API: InventoryCloseEvent
+            crate::plugin_api::event::inventory::InventoryCloseEvent::dispatch(
+                player,
+                menu.container_id(),
+            );
+        }
+
         self.remove_open_menu(&mut menu);
         self.finish_open_menu_removal();
     }
@@ -1025,6 +1080,17 @@ impl Player {
         if item.is_empty() {
             return None;
         }
+
+        let item = if let Some(player) = self.get_world().players.get_by_entity_id(self.id()) {
+            // PLUGIN API: ItemDropEvent
+            let Some(event) = crate::plugin_api::event::item::ItemDropEvent::dispatch(player, item)
+            else {
+                return None;
+            };
+            event.item
+        } else {
+            item
+        };
 
         self.swing(
             InteractionHand::MainHand,

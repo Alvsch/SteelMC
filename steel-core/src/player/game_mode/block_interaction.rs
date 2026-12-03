@@ -77,8 +77,40 @@ impl Player {
             return;
         }
 
+        let item = {
+            let inventory = self.inventory.lock();
+            let item = inventory.get_item_in_hand(packet.hand);
+            item.copy_with_count(item.count())
+        };
+
+        // PLUGIN API: PlayerInteractEvent
+        let Some(event) = crate::plugin_api::event::player::PlayerInteractEvent::dispatch(
+            Arc::clone(self),
+            packet.hand,
+            item,
+            Some(packet.block_hit),
+        ) else {
+            self.send_block_updates(pos, direction);
+            return;
+        };
+
+        let Some(block_hit) = event.block_hit.as_ref() else {
+            self.send_block_updates(pos, direction);
+            return;
+        };
+        let pos = block_hit.block_pos;
+        let direction = block_hit.direction;
+        if !event.is_valid_block_hit(&block_hit) {
+            self.send_block_updates(pos, direction);
+            return;
+        }
+
+        self.inventory
+            .lock()
+            .set_item_in_hand(packet.hand, event.item);
+
         let animation = self.interact_animation(packet.hand);
-        let result = use_item_on(self, &world, packet.hand, &packet.block_hit);
+        let result = use_item_on(self, &world, packet.hand, &block_hit);
         self.swing_after_interaction(packet.hand, animation, result);
 
         self.send_block_updates(pos, direction);

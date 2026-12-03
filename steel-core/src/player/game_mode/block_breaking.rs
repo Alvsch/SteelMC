@@ -408,6 +408,18 @@ impl BlockBreakingManager {
             return false;
         }
 
+        let drop_items = if let Some(player) = world.players.get_by_entity_id(player.id()) {
+            // PLUGIN API: BlockBreakEvent
+            let Some(event) =
+                crate::plugin_api::event::block::BlockBreakEvent::dispatch(player, pos, state)
+            else {
+                return false;
+            };
+            event.drop_items
+        } else {
+            true
+        };
+
         let behavior = BLOCK_BEHAVIORS.get_behavior(state.get_block());
         let adjusted_state = behavior.player_will_destroy(state, world, pos, player);
         world.game_event(
@@ -504,14 +516,16 @@ impl BlockBreakingManager {
                 player.award_stat(&vanilla_stat_types::BLOCK_MINED, state.get_block());
                 player.cause_food_exhaustion(food_constants::EXHAUSTION_MINE);
 
-                drop_block_loot(
-                    player,
-                    world,
-                    pos,
-                    adjusted_state,
-                    &destroyed_with,
-                    block_entity.as_deref(),
-                );
+                if drop_items {
+                    drop_block_loot(
+                        player,
+                        world,
+                        pos,
+                        adjusted_state,
+                        &destroyed_with,
+                        block_entity.as_deref(),
+                    );
+                }
                 behavior.player_destroy(
                     world,
                     player,

@@ -50,7 +50,6 @@ pub(crate) fn fire<E: PluginEvent>(event: &mut E) {
 }
 
 /// returns whether the event was cancelled or not
-#[expect(unused, reason = "will be used when more events exist")]
 pub(crate) fn fire_cancellable<E: PluginEvent + Cancellable>(event: &mut E) -> bool {
     fire(event);
     event.is_cancelled()

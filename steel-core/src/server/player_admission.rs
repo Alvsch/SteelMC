@@ -551,10 +551,6 @@ impl Server {
 
         self.broadcast_player_leave_message(&player);
 
-        // PLUGIN API: PlayerLeaveEvent
-        // let mut event = crate::plugin_api::event::player::PlayerLeaveEvent::new(&player);
-        // crate::plugin_api::fire(&mut event);
-
         let _ = self.remove_online_player_sync(&player);
         self.broadcast_to_online(CRemovePlayerInfo { uuids: vec![uuid] });
         self.pending_player_disconnects
@@ -604,10 +600,6 @@ impl Server {
 
         let world = player.get_world();
         let (player, domain, player_data) = world.detach_player_for_disconnect(player);
-
-        // PLUGIN API: PlayerLeaveEvent
-        let mut event = crate::plugin_api::event::player::PlayerLeaveEvent::new(&player);
-        crate::plugin_api::fire(&mut event);
 
         // Vanilla broadcasts before removing the player from its global player list.
         self.broadcast_player_leave_message(&player);

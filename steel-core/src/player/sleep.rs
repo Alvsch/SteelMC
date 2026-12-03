@@ -145,7 +145,7 @@ impl Player {
         }
         self.set_sleep_counter(if forceful_wakeup { 0 } else { SLEEP_DURATION });
         let (yaw, pitch) = self.rotation();
-        if let Err(error) = self.teleport(self.position(), yaw, pitch) {
+        if let Err(error) = self.teleport_without_plugin(self.position(), yaw, pitch) {
             log::warn!(
                 "Failed to teleport player {} after waking up: {error}",
                 self.id()
@@ -222,7 +222,7 @@ impl Player {
 
         self.reset_custom_stat(&vanilla_custom_stats::TIME_SINCE_REST);
         let (yaw, pitch) = self.rotation();
-        if let Err(error) = self.teleport(self.position(), yaw, pitch) {
+        if let Err(error) = self.teleport_without_plugin(self.position(), yaw, pitch) {
             log::warn!(
                 "Failed to teleport player {} after starting sleep: {error}",
                 self.id()

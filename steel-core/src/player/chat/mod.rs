@@ -545,11 +545,35 @@ impl Player {
                 }
             };
 
+        // PLUGIN API: PlayerChatEvent
+        let Some(event) = crate::plugin_api::event::player::PlayerChatEvent::dispatch(
+            Arc::clone(self),
+            packet.message.clone(),
+        ) else {
+            return;
+        };
+        if !self.validate_chat_characters(&event.message) {
+            return;
+        }
+
+        let message_was_modified = event.message != packet.message;
+        let (sender_index, signature, timestamp, salt, last_seen) = if message_was_modified {
+            (
+                0,
+                None,
+                profile_key::system_time_to_millis(SystemTime::now()),
+                0,
+                LastSeen::default(),
+            )
+        } else {
+            (sender_index, signature, timestamp, salt, last_seen)
+        };
+
         let chat_packet = CPlayerChat::new(
             self.gameprofile.id(),
             sender_index,
             signature.map(MessageSignature),
-            packet.message,
+            event.message,
             timestamp,
             salt,
             Box::new([]),
