@@ -12,7 +12,9 @@ use steel_plugin_core::EventKind;
 
 use crate::plugin_api::event::PluginEvent;
 
-pub use text_components;
+/// The current version of the steel server
+pub const STEEL_VERSION: &str = env!("CARGO_PKG_VERSION");
+pub use steel_registry::packets::CURRENT_MC_PROTOCOL;
 
 static HOST: OnceLock<Arc<dyn PluginHost>> = OnceLock::new();
 
