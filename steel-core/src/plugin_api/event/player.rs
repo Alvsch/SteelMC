@@ -23,7 +23,8 @@ pub struct PlayerJoinEvent {
 }
 
 impl PlayerJoinEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
@@ -55,7 +56,8 @@ pub struct PlayerLeaveEvent {
 }
 
 impl PlayerLeaveEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
@@ -81,7 +83,8 @@ pub struct PlayerChatEvent {
 }
 
 impl PlayerChatEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
@@ -117,15 +120,18 @@ pub struct PlayerMoveEvent {
 }
 
 impl PlayerMoveEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
+    #[must_use]
     pub const fn from(&self) -> DVec3 {
         self.from
     }
 
-    pub const fn from_rotation(&self) -> (f32, f32) {
+    #[must_use]
+    pub const fn starting_rotation(&self) -> (f32, f32) {
         self.from_rotation
     }
 
@@ -170,15 +176,18 @@ pub struct PlayerTeleportEvent {
 }
 
 impl PlayerTeleportEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
+    #[must_use]
     pub const fn from(&self) -> DVec3 {
         self.from
     }
 
-    pub const fn from_rotation(&self) -> (f32, f32) {
+    #[must_use]
+    pub const fn starting_rotation(&self) -> (f32, f32) {
         self.from_rotation
     }
 
@@ -222,10 +231,12 @@ pub struct PlayerInteractEvent {
 }
 
 impl PlayerInteractEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
+    #[must_use]
     pub const fn hand(&self) -> InteractionHand {
         self.hand
     }
@@ -285,10 +296,12 @@ pub struct PlayerInteractEntityEvent {
 }
 
 impl PlayerInteractEntityEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
+    #[must_use]
     pub const fn hand(&self) -> InteractionHand {
         self.hand
     }
@@ -331,7 +344,8 @@ pub struct PlayerDeathEvent {
 }
 
 impl PlayerDeathEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 }
@@ -350,14 +364,17 @@ pub struct PlayerRespawnEvent {
 }
 
 impl PlayerRespawnEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
-    pub fn world(&self) -> &Arc<World> {
+    #[must_use]
+    pub const fn world(&self) -> &Arc<World> {
         &self.world
     }
 
+    #[must_use]
     pub const fn forced(&self) -> bool {
         self.forced
     }
@@ -377,10 +394,12 @@ pub struct PlayerGamemodeChangeEvent {
 }
 
 impl PlayerGamemodeChangeEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
+    #[must_use]
     pub const fn from(&self) -> GameType {
         self.from
     }

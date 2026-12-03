@@ -18,14 +18,17 @@ pub struct BlockBreakEvent {
 }
 
 impl BlockBreakEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
+    #[must_use]
     pub const fn pos(&self) -> BlockPos {
         self.pos
     }
 
+    #[must_use]
     pub const fn state(&self) -> BlockStateId {
         self.state
     }
@@ -68,18 +71,22 @@ pub struct BlockPlaceEvent {
 }
 
 impl BlockPlaceEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
+    #[must_use]
     pub const fn pos(&self) -> BlockPos {
         self.pos
     }
 
+    #[must_use]
     pub const fn state(&self) -> BlockStateId {
         self.state
     }
 
+    #[must_use]
     pub const fn against(&self) -> BlockPos {
         self.against
     }

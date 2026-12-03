@@ -15,7 +15,8 @@ pub struct ItemDropEvent {
 }
 
 impl ItemDropEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
@@ -49,11 +50,13 @@ pub struct CraftItemEvent {
 }
 
 impl CraftItemEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
-    pub fn recipe(&self) -> &steel_utils::Identifier {
+    #[must_use]
+    pub const fn recipe(&self) -> &steel_utils::Identifier {
         &self.recipe
     }
 }

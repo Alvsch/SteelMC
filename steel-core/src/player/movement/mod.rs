@@ -332,8 +332,8 @@ impl Player {
         }
 
         if target_pos != start_pos
-            || target_yaw != current_rotation.0
-            || target_pitch != current_rotation.1
+            || target_yaw.partial_cmp(&current_rotation.0) != Some(std::cmp::Ordering::Equal)
+            || target_pitch.partial_cmp(&current_rotation.1) != Some(std::cmp::Ordering::Equal)
         {
             // PLUGIN API: PlayerMoveEvent
             let Some(event) = crate::plugin_api::event::player::PlayerMoveEvent::dispatch(

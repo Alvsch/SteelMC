@@ -288,6 +288,10 @@ impl Player {
     ///
     /// This is the common implementation shared between inventory menu and
     /// external menus (crafting table, chest, etc.).
+    #[expect(
+        clippy::too_many_lines,
+        reason = "PLUGIN API: avoid refactors, minimize merge conflicts"
+    )]
     fn process_container_click(&self, menu: &mut Menu, packet: SContainerClick) {
         if self.game_mode() == GameType::Spectator || self.get_health() <= 0.0 {
             menu.behavior_mut()
@@ -1083,10 +1087,7 @@ impl Player {
 
         let item = if let Some(player) = self.get_world().players.get_by_entity_id(self.id()) {
             // PLUGIN API: ItemDropEvent
-            let Some(event) = crate::plugin_api::event::item::ItemDropEvent::dispatch(player, item)
-            else {
-                return None;
-            };
+            let event = crate::plugin_api::event::item::ItemDropEvent::dispatch(player, item)?;
             event.item
         } else {
             item

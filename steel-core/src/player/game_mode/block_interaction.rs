@@ -100,7 +100,7 @@ impl Player {
         };
         let pos = block_hit.block_pos;
         let direction = block_hit.direction;
-        if !event.is_valid_block_hit(&block_hit) {
+        if !event.is_valid_block_hit(block_hit) {
             self.send_block_updates(pos, direction);
             return;
         }
@@ -110,7 +110,7 @@ impl Player {
             .set_item_in_hand(packet.hand, event.item);
 
         let animation = self.interact_animation(packet.hand);
-        let result = use_item_on(self, &world, packet.hand, &block_hit);
+        let result = use_item_on(self, &world, packet.hand, block_hit);
         self.swing_after_interaction(packet.hand, animation, result);
 
         self.send_block_updates(pos, direction);

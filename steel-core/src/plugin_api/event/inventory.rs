@@ -16,10 +16,12 @@ pub struct InventoryClickEvent {
 }
 
 impl InventoryClickEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
+    #[must_use]
     pub const fn container_id(&self) -> u8 {
         self.container_id
     }
@@ -54,10 +56,12 @@ pub struct InventoryOpenEvent {
 }
 
 impl InventoryOpenEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
+    #[must_use]
     pub const fn container_id(&self) -> u8 {
         self.container_id
     }
@@ -90,10 +94,12 @@ pub struct InventoryCloseEvent {
 }
 
 impl InventoryCloseEvent {
-    pub fn player(&self) -> &Arc<Player> {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
         &self.player
     }
 
+    #[must_use]
     pub const fn container_id(&self) -> u8 {
         self.container_id
     }
