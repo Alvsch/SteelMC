@@ -50,6 +50,31 @@ impl Cancellable for PlayerJoinEvent {
 }
 
 #[derive(Clone)]
+pub struct PlayerLoadedEvent {
+    pub(crate) player: Arc<Player>,
+}
+
+impl PlayerLoadedEvent {
+    #[must_use]
+    pub const fn player(&self) -> &Arc<Player> {
+        &self.player
+    }
+
+    #[must_use]
+    pub fn new(player: &Arc<Player>) -> Self {
+        Self {
+            player: Arc::clone(player),
+        }
+    }
+}
+
+impl PluginEvent for PlayerLoadedEvent {
+    fn kind(&self) -> EventKind {
+        EventKind::PlayerLoaded
+    }
+}
+
+#[derive(Clone)]
 pub struct PlayerLeaveEvent {
     pub(crate) player: Arc<Player>,
     pub leave_message: Option<TextComponent>,

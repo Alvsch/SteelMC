@@ -3064,7 +3064,7 @@ dependencies = [
 [[package]]
 name = "steel-plugin-core"
 version = "0.1.0"
-source = "git+https://github.com/Alvsch/steel-plugin#6a639e3c6ef5e4bcb4a40198b63881daf4c045a2"
+source = "git+https://github.com/Alvsch/steel-plugin#074e2805c4a1bf10bc3a3d3b9c70a0f1aace7407"
 dependencies = [
  "rmp-serde",
  "semver",

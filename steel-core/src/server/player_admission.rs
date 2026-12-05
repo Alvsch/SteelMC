@@ -317,6 +317,12 @@ impl Server {
         if player.mark_joined_world() {
             player.send_inventory_to_remote();
         }
+
+        // PLUGIN API: PlayerLoadedEvent
+        crate::plugin_api::fire(
+            &mut crate::plugin_api::event::player::PlayerLoadedEvent::new(&player),
+        );
+
         self.schedule_domain_restores(&player, residence_token, restores);
         if player.connection.closed() {
             self.queue_player_disconnect(player);
