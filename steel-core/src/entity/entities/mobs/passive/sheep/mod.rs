@@ -40,6 +40,10 @@ use crate::entity::{
 use crate::physics::MoveResult;
 use crate::player::Player;
 use crate::world::{DifficultyInstance, World};
+use crate::worldgen::spawn::finalize::{
+    DEFAULT_AGEABLE_GROUP_DATA, Sample, SpawnGroupFactory, typed_initializer, with_ageable_group,
+};
+use crate::worldgen::spawn::rules::WorldgenSpawnRule;
 
 use color_spawn_rules::TEMPERATE_SPAWN_CONFIGURATION;
 mod color_spawn_rules;
@@ -81,6 +85,20 @@ impl SheepEntity {
     /// Vanilla `SpawnPlacements` predicate: `Animal.checkAnimalSpawnRules`.
     pub(crate) const SPAWN_RULE: SpawnRule = |entity_type, level, spawn_reason, pos, random| {
         <Self as Animal>::check_animal_spawn_rules(entity_type, level, spawn_reason, pos, random)
+    };
+
+    pub(crate) const WORLDGEN_SPAWN_RULE: WorldgenSpawnRule =
+        WorldgenSpawnRule::new(|level, spawn_reason, pos| {
+            <Self as Animal>::check_animal_spawn_placement(level, spawn_reason, pos)
+        });
+
+    pub(crate) const WORLDGEN_SPAWN_GROUP: SpawnGroupFactory = |run| {
+        with_ageable_group(run, DEFAULT_AGEABLE_GROUP_DATA, (), |(), _, context| {
+            let color = Self::random_sheep_color(context.biome, context.random);
+            Sample::typed(typed_initializer(move |sheep: &Self| {
+                sheep.set_color(color);
+            }))
+        });
     };
 
     /// Creates a new sheep entity.
@@ -143,13 +161,6 @@ impl SheepEntity {
             ageable_base,
             animal_base,
             entity_data: SyncMutex::new(entity_data),
-        }
-    }
-
-    fn update_dirty_mob_effect_entity_data(&self) {
-        if let Some(display) = sync_dirty_mob_effects(&self.living_base, &self.entity_data) {
-            self.entity_data
-                .set_base_glowing_flag(self.has_glowing_tag() || display.glowing);
         }
     }
 
@@ -284,7 +295,10 @@ impl Entity for SheepEntity {
     }
 
     fn update_data_before_sync(&self) {
-        self.update_dirty_mob_effect_entity_data();
+        if let Some(display) = sync_dirty_mob_effects(&self.living_base, &self.entity_data) {
+            self.entity_data
+                .set_base_glowing_flag(self.has_glowing_tag() || display.glowing);
+        }
     }
 
     fn play_step_sound(&self, _pos: BlockPos, _block_state: BlockStateId) {

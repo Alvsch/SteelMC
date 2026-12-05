@@ -43,6 +43,11 @@ use crate::entity::{
 use crate::inventory::equipment::EquipmentSlot;
 use crate::player::Player;
 use crate::world::{DifficultyInstance, World};
+use crate::worldgen::spawn::finalize::{
+    DEFAULT_AGEABLE_GROUP_DATA, Sample, SpawnGroupFactory, required_variant, variant_initializer,
+    with_ageable_group,
+};
+use crate::worldgen::spawn::rules::WorldgenSpawnRule;
 
 const PIG_BABY_PASSENGER_ATTACHMENTS: [EntityAttachmentPoint; 1] =
     [EntityAttachmentPoint::new(0.0, 0.5, 0.0)];
@@ -75,6 +80,26 @@ impl PigEntity {
     /// Vanilla `SpawnPlacements` predicate: `Animal.checkAnimalSpawnRules`.
     pub(crate) const SPAWN_RULE: SpawnRule = |entity_type, level, spawn_reason, pos, random| {
         <Self as Animal>::check_animal_spawn_rules(entity_type, level, spawn_reason, pos, random)
+    };
+
+    pub(crate) const WORLDGEN_SPAWN_RULE: WorldgenSpawnRule =
+        WorldgenSpawnRule::new(|level, spawn_reason, pos| {
+            <Self as Animal>::check_animal_spawn_placement(level, spawn_reason, pos)
+        });
+
+    pub(crate) const WORLDGEN_SPAWN_GROUP: SpawnGroupFactory = |run| {
+        with_ageable_group(run, DEFAULT_AGEABLE_GROUP_DATA, (), |(), _, context| {
+            let variant = REGISTRY
+                .pig_variants
+                .select_spawn_variant(context.biome, context.random);
+            let sound = required_variant(REGISTRY.pig_sound_variants.pick_random(context.random));
+            Sample::typed(variant_initializer(
+                variant,
+                sound,
+                Self::set_variant,
+                Self::set_sound_variant,
+            ))
+        });
     };
 
     /// Creates a new pig entity.
@@ -206,13 +231,6 @@ impl PigEntity {
         self.set_y_head_rot(yaw);
     }
 
-    fn update_dirty_mob_effect_entity_data(&self) {
-        if let Some(display) = sync_dirty_mob_effects(&self.living_base, &self.entity_data) {
-            self.entity_data
-                .set_base_glowing_flag(self.has_glowing_tag() || display.glowing);
-        }
-    }
-
     /// Returns whether the stack is vanilla pig food.
     #[must_use]
     pub fn is_food(item_stack: &ItemStack) -> bool {
@@ -285,7 +303,10 @@ impl Entity for PigEntity {
     }
 
     fn update_data_before_sync(&self) {
-        self.update_dirty_mob_effect_entity_data();
+        if let Some(display) = sync_dirty_mob_effects(&self.living_base, &self.entity_data) {
+            self.entity_data
+                .set_base_glowing_flag(self.has_glowing_tag() || display.glowing);
+        }
     }
 
     fn play_step_sound(&self, _pos: BlockPos, _block_state: BlockStateId) {
